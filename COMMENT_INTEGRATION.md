@@ -14,7 +14,7 @@ It provides:
 
 - REST API for comments
 - Socket.IO realtime updates
-- MVP project-token authentication, with optional JWT authentication
+- project-token authentication
 - PostgreSQL persistence
 - cleanup for resolved comments after 24 hours
 
@@ -26,12 +26,10 @@ Create `/Users/riteshyadav/Dev/comment-sync-server/apps/comment-server/.env`:
 PORT=4000
 DATABASE_URL="postgresql://USER:PASSWORD@HOST/DBNAME?sslmode=require"
 PROJECT_TOKEN="replace-with-a-long-random-secret"
-# Optional later, when a real auth flow can mint tokens:
-# JWT_SECRET="replace-with-a-long-random-secret"
 CORS_ORIGIN=http://localhost:6006,http://127.0.0.1:6006
 ```
 
-At least one of `PROJECT_TOKEN` or `JWT_SECRET` is required for REST and Socket.IO auth. Use `PROJECT_TOKEN` for MVP deployment smoke tests; JWT remains available for production auth.
+`PROJECT_TOKEN` is required for REST and Socket.IO auth.
 
 ## Local Development
 
@@ -57,19 +55,8 @@ Expected response:
 
 ## Configure A Client Token
 
-For the MVP path, use the raw `PROJECT_TOKEN` value in Storybook as
-`STORYBOOK_COMMENTS_TOKEN` or `parameters.comments.token`.
-
-For the JWT path, use the same `JWT_SECRET` configured in `.env` to generate a
-project-scoped token:
-
-
-```sh
-cd /Users/riteshyadav/Dev/comment-sync-server
-npm run token -w apps/comment-server -- wanderon admin 7d
-```
-
-Use the generated JWT in Storybook as `STORYBOOK_COMMENTS_TOKEN` or `parameters.comments.token`.
+Use the raw `PROJECT_TOKEN` value in Storybook as
+`VITE_STORYBOOK_COMMENTS_TOKEN` or `parameters.comments.token`.
 
 ## REST API
 
@@ -78,7 +65,7 @@ Use the generated JWT in Storybook as `STORYBOOK_COMMENTS_TOKEN` or `parameters.
 - `PATCH /api/comments/:id/resolve`
 - `PATCH /api/comments/:id/restore`
 
-All routes require a valid token. `PROJECT_TOKEN` allows MVP access to all projects; JWTs are scoped to the requested `projectId`.
+All routes require a valid `PROJECT_TOKEN`.
 
 The list response shape is:
 
@@ -157,23 +144,22 @@ cd /Users/riteshyadav/Dev/comment-sync-server/apps/comment-server
 npm run start
 ```
 
-## Railway Deployment
+## Render Deployment
 
-Set these Railway service variables:
+Set these Render service variables:
 
 - `DATABASE_URL` with the Neon connection string, including `sslmode=require`
-- `PROJECT_TOKEN` with a long random secret for MVP auth
-- `JWT_SECRET` only if JWT auth is enabled
+- `PROJECT_TOKEN` with a long random secret
 - `CORS_ORIGIN` with the deployed Storybook/component-library origin, or `*` for early smoke tests
 
-Use the default root scripts unless Railway needs explicit commands:
+Use the default root scripts unless Render needs explicit commands:
 
 ```sh
 npm run build
 npm run start
 ```
 
-Do not set `PORT` manually; Railway provides it at runtime.
+Do not set `PORT` manually; Render provides it at runtime.
 
 ## Vercel Notes
 
@@ -181,7 +167,6 @@ Set these environment variables in Vercel:
 
 - `DATABASE_URL`
 - `PROJECT_TOKEN`
-- `JWT_SECRET` if JWT auth is enabled
 - `CORS_ORIGIN`
 
 Use the deployed URL for both Storybook values:

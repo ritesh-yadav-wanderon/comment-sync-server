@@ -1,6 +1,5 @@
 import type { RequestHandler } from 'express';
-import jwt, { type JwtPayload } from 'jsonwebtoken';
-import { config, getJwtSecret } from '../config.js';
+import { config } from '../config.js';
 import type { AuthContext } from '../types.js';
 import { unauthorized } from '../utils/errors.js';
 
@@ -17,9 +16,6 @@ const extractBearerToken = (authorizationHeader: string | undefined): string | n
   return token;
 };
 
-const isJwtPayload = (payload: string | JwtPayload): payload is JwtPayload =>
-  typeof payload !== 'string';
-
 export const authenticateToken = (token: unknown): AuthContext => {
   if (typeof token !== 'string' || token.trim() === '') {
     throw unauthorized();
@@ -31,26 +27,7 @@ export const authenticateToken = (token: unknown): AuthContext => {
     };
   }
 
-  if (!config.jwtSecret) {
-    throw unauthorized('Invalid project token');
-  }
-
-  let payload: string | JwtPayload;
-  try {
-    payload = jwt.verify(token, getJwtSecret());
-  } catch {
-    throw unauthorized('Invalid or expired JWT');
-  }
-
-  if (!isJwtPayload(payload) || typeof payload.projectId !== 'string') {
-    throw unauthorized('Invalid JWT payload');
-  }
-
-  return {
-    projectId: payload.projectId,
-    role: typeof payload.role === 'string' ? payload.role : undefined,
-    tokenType: 'jwt',
-  };
+  throw unauthorized('Invalid project token');
 };
 
 export const assertProjectAccess = (auth: AuthContext, projectId: string): void => {

@@ -30,8 +30,7 @@ export interface CommentEvent {
 
 export interface AuthContext {
   projectId?: string;
-  role?: string;
-  tokenType: 'project-token' | 'jwt';
+  tokenType: 'project-token';
 }
 
 export interface CommentCreateInput {

@@ -9,28 +9,17 @@ npm install
 npm run dev
 ```
 
-Set `DATABASE_URL` and at least one auth option:
+Set `DATABASE_URL` and `PROJECT_TOKEN`:
 
-- `PROJECT_TOKEN` for MVP deployment testing.
-- `JWT_SECRET` when a real auth flow can mint project-scoped JWTs.
+- `PROJECT_TOKEN` is the only accepted auth token.
 
-Clients send either token as `Authorization: Bearer <token>` for REST requests
+Clients send the project token as `Authorization: Bearer <token>` for REST requests
 and as `auth.token` for Socket.IO.
 
-Create a local test token:
+## Render
 
-```sh
-npm run token -w apps/comment-server -- wanderon admin 7d
-```
-
-This JWT helper requires `JWT_SECRET`. For the MVP `PROJECT_TOKEN` flow, use the
-raw `PROJECT_TOKEN` value as the client token instead.
-
-## Railway
-
-Set `DATABASE_URL`, `PROJECT_TOKEN`, and `CORS_ORIGIN` in Railway. Add
-`JWT_SECRET` only when JWT auth is enabled. Railway provides `PORT`, so do not
-set it manually.
+Set `DATABASE_URL`, `PROJECT_TOKEN`, and `CORS_ORIGIN` in Render. Render
+provides `PORT`, so do not set it manually.
 
 ## API
 
